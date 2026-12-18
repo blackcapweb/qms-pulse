@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QMS Pulse · Testnet 2 rewards &amp; difficulty</title>
+  <meta name="description" content="Live dashboard for QMS Testnet 2: difficulty, block time and the reward split (miner, proof, burnt) per block.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>QMS Pulse</h1>
+      <p class="sub">Testnet 2 · difficulty, block time and reward split, block by block</p>
+    </div>
+    <div class="controls">
+      <label>Window
+        <select id="window">
+          <option value="100">100 blocks</option>
+          <option value="200" selected>200 blocks</option>
+          <option value="400">400 blocks</option>
+        </select>
+      </label>
+      <button id="refresh" type="button">Refresh</button>
+      <span id="status" class="status">Loading…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Difficulty</h2>
+        <span class="hint">Retargets to keep blocks near the 10 s target</span>
+      </div>
+      <div id="chart-difficulty" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Block time</h2>
+        <span class="hint">Seconds between consecutive blocks · dashed line = 10 s target</span>
+      </div>
+      <div id="chart-blocktime" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Reward split per block</h2>
+        <span class="legend">
+          <i class="sw miner"></i>Miner reward
+          <i class="sw proof"></i>Proof reward
+          <i class="sw burnt"></i>Burnt (finalization share)
+        </span>
+      </div>
+      <div id="chart-rewards" class="chart"></div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <div class="card-head"><h2>Who mines</h2><span class="hint">Share of blocks in the window</span></div>
+        <div id="miners"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Latest finalized blocks</h2><span class="hint">Δ = change vs previous block</span></div>
+        <div class="table-wrap"><table id="blocks"></table></div>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>How to read this</h2>
+      <ul>
+        <li><b>Miner reward</b> goes to the block producer and shrinks slightly with every block.</li>
+        <li><b>Proof reward</b> is paid to the miner only when the block carries a finalization proof; otherwise it carries over to the next block that has one.</li>
+        <li><b>Burnt</b> is the finalization share. Testnet 2 has no staking yet, so it is burned instead of paid to finalizers.</li>
+        <li>Separately, every transaction's EIP-1559 base fee is burned too (shown as “fee burn”).</li>
+        <li>Only finalized blocks are used, since reward data is filled in at finality.</li>
+      </ul>
+      <p class="foot">Data: <a href="https://testnet.qmsscan.io" target="_blank" rel="noopener">testnet.qmsscan.io</a> public API · No backend, no tracking · Testnet values are test parameters, not token economics.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
