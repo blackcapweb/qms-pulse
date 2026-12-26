@@ -31,6 +31,19 @@
 
     <section class="card">
       <div class="card-head">
+        <h2>Public RPC endpoint</h2>
+        <span class="hint">rpc.testnet.qms.finance · measured from your browser · <span id="rpc-checked">Checking…</span></span>
+      </div>
+      <div class="rpc">
+        <div class="rpc-tile"><div class="label">Status</div><div id="rpc-state" class="pill" role="status">Checking…</div></div>
+        <div class="rpc-tile" id="rpc-time"><div class="label">Response time</div><div class="value">—</div><div class="note"></div></div>
+        <div class="rpc-tile" id="rpc-latest"><div class="label">Latest block</div><div class="value">—</div><div class="note"></div></div>
+        <div class="rpc-tile" id="rpc-final"><div class="label">Finalized block</div><div class="value">—</div><div class="note"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
         <h2>Difficulty</h2>
         <span class="hint">Retargets to keep blocks near the 10 s target</span>
       </div>
@@ -77,10 +90,11 @@
         <li>Separately, every transaction's EIP-1559 base fee is burned too (shown as “fee burn”).</li>
         <li>Only finalized blocks are used, since reward data is filled in at finality.</li>
       </ul>
-      <p class="foot">Data: <a href="https://testnet.qmsscan.io" target="_blank" rel="noopener">testnet.qmsscan.io</a> public API · No backend, no tracking · Testnet values are test parameters, not token economics.</p>
+      <p class="foot">Data: <a href="https://testnet.qmsscan.io" target="_blank" rel="noopener">testnet.qmsscan.io</a> public API and the public RPC · No backend, no tracking · Testnet values are test parameters, not token economics.</p>
     </section>
   </main>
 
   <script src="app.js"></script>
+  <script src="rpc.js"></script>
 </body>
 </html>

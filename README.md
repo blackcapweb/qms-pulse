@@ -11,6 +11,7 @@ Testnet 2 introduced block rewards, proof rewards, a burnt finalization share an
 ## What it shows
 
 - **KPIs:** finalized height, current difficulty and its change over the window, average block time vs the 10 s target, latest miner reward, share of blocks carrying a finalization proof, total finalization share burnt.
+- **Public RPC endpoint:** live status, response time (with the median of recent checks), latest block and finalized block, measured from your browser every 30 s.
 - **Difficulty chart** per block.
 - **Block time chart** with the 10 s target line.
 - **Reward split per block** (stacked): miner reward, proof reward, burnt finalization share. Blocks without a proof are visible as gaps, and the carry-over (double proof/burn on the next proof block) is visible too.
@@ -21,8 +22,9 @@ Window: 100 / 200 / 400 finalized blocks. Auto-refreshes every 60 s.
 
 ## How it works
 
-- Static site: `index.html`, `style.css`, `app.js`. No framework, no build step, no backend, no tracking.
+- Static site: `index.html`, `style.css`, `app.js`, `rpc.js`. No framework, no build step, no backend, no tracking.
 - Data comes from the public Blockscout API at `https://testnet.qmsscan.io/api/v2` (`/blocks` and `/stats`), which serves `difficulty` and `reward_breakdown` (`miner`, `finalization_proof`, `burnt`, `finalization`) for finalized blocks.
+- The RPC panel (`rpc.js`) calls `https://rpc.testnet.qms.finance` directly (`eth_chainId`, `eth_getBlockByNumber`, `eth_blockNumber`). It is independent of the explorer API, so one can be down without hiding the other.
 - Charts are hand-rolled SVG.
 
 ## Run locally
