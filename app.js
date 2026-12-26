@@ -12,6 +12,7 @@ const short = (a) => (a ? a.slice(0, 6) + "…" + a.slice(-4) : "—");
 const toQms = (wei) => Number(BigInt(wei || "0")) / WEI;
 
 let loading = false;
+let lastLoad = 0; // when the last load started, in ms
 
 // ---------- data ----------
 
@@ -128,10 +129,11 @@ function attachHover(container, f, rows, html) {
   overlay.addEventListener("mouseleave", () => { f.tip.style.display = "none"; guide.setAttribute("visibility", "hidden"); });
 }
 
-function lineChart(container, rows, key, { color, yFmt, target, tipFmt }) {
+function lineChart(container, rows, key, { color, yFmt, target, tipFmt, floor }) {
   const vals = rows.map((r) => r[key]).filter((v) => v != null);
   let [lo, hi] = niceRange(Math.min(...vals), Math.max(...vals));
   if (target != null) { lo = Math.min(lo, target); hi = Math.max(hi, target); }
+  if (floor != null) lo = Math.max(lo, Math.min(floor, ...vals)); // no axis room for impossible values
   const f = makeFrame(container, lo, hi, yFmt);
   const n = rows.length;
   const x = (i) => f.m.l + (i + 0.5) * (f.iw / n);
@@ -232,12 +234,16 @@ function renderTable(rows) {
 async function load() {
   if (loading) return;
   loading = true;
+  lastLoad = Date.now();
+  const n = Number($("window").value);
+  // The window can be changed while a load is running; its result is then out of date.
+  const outdated = () => Number($("window").value) !== n;
   const status = $("status");
   status.className = "status";
   status.textContent = "Loading…";
   try {
-    const n = Number($("window").value);
     const [raw, stats] = await Promise.all([fetchFinalizedBlocks(n), getJson(`${API}/stats`)]);
+    if (outdated()) return;
     if (raw.length < 2) throw new Error("Not enough finalized blocks returned");
     const rows = shape(raw);
     cache = { rows, stats };
@@ -249,6 +255,7 @@ async function load() {
     status.textContent = "Error: " + e.message;
   } finally {
     loading = false;
+    if (outdated()) load();
   }
 }
 
@@ -261,7 +268,7 @@ function render(rows, stats) {
       tipFmt: (r) => `<b>#${r.height.toLocaleString("en-US")}</b><br>Difficulty ${r.difficulty.toLocaleString("en-US")}`,
     });
     lineChart($("chart-blocktime"), rows, "blockTime", {
-      color: "var(--proof)", yFmt: (v) => fmt(v, 0) + "s", target: TARGET_BLOCK_TIME,
+      color: "var(--proof)", yFmt: (v) => fmt(v, 0) + "s", target: TARGET_BLOCK_TIME, floor: 0,
       tipFmt: (r) => `<b>#${r.height.toLocaleString("en-US")}</b><br>${r.blockTime == null ? "—" : r.blockTime + " s"} since previous`,
     });
     stackedBars($("chart-rewards"), rows);
@@ -275,4 +282,8 @@ $("window").addEventListener("change", load);
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => cache && render(cache.rows, cache.stats), 200); });
 setInterval(() => { if (!document.hidden) load(); }, AUTO_REFRESH_MS);
+// A hidden tab skips its refreshes, so catch up as soon as it is shown again.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - lastLoad >= AUTO_REFRESH_MS) load();
+});
 load();
